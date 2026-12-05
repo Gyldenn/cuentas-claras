@@ -1,0 +1,35 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Cuotas o contado? Calculadora con inflación 2026</title><meta name="description" content="¿Conviene pagar en cuotas o de contado? Compará el precio contado con el valor real de las cuotas descontando la inflación o la tasa de un plazo fijo. Calculá la tasa implícita.">
+<link rel="canonical" href="https://gyldenn.github.io/cuentas-claras/cuotas-o-contado/"><meta property="og:title" content="¿Cuotas o contado? Calculadora con inflación 2026">
+<meta property="og:description" content="¿Conviene pagar en cuotas o de contado? Compará el precio contado con el valor real de las cuotas descontando la inflación o la tasa de un plazo fijo. Calculá la tasa implícita."><meta property="og:type" content="website"><meta property="og:url" content="https://gyldenn.github.io/cuentas-claras/cuotas-o-contado/">
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/common.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "¿Cuotas o contado? Calculadora con inflación 2026", "url": "https://gyldenn.github.io/cuentas-claras/cuotas-o-contado/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuándo conviene pagar en cuotas?", "acceptedAnswer": {"@type": "Answer", "text": "Cuando el valor actual de las cuotas, descontado por la inflación o por lo que te rendiría ese dinero, es menor que el precio de contado. Con cuotas sin interés y precio igual al contado, casi siempre conviene financiarse."}}, {"@type": "Question", "name": "¿Qué es la tasa implícita de las cuotas?", "acceptedAnswer": {"@type": "Answer", "text": "Es la tasa mensual que iguala el precio contado con el flujo de cuotas. Si es menor que la inflación mensual esperada, las cuotas te salen más baratas en términos reales."}}, {"@type": "Question", "name": "¿Qué inflación uso?", "acceptedAnswer": {"@type": "Answer", "text": "La calculadora propone la última inflación mensual del INDEC. Podés reemplazarla por la que esperes para los próximos meses o por la tasa mensual de un plazo fijo."}}]}</script></head><body>
+<header class="top"><div class="in"><a class="brand" href="../">Cuentas Claras</a><nav><a href="../dolar-hoy/">Dólar hoy</a><a href="../aguinaldo/">Aguinaldo</a><a href="../sueldo-neto/">Sueldo neto</a><a href="../inflacion/">Inflación</a><a href="../alquiler/">Alquiler</a><a href="../cuotas-o-contado/">Cuotas</a><a href="../plazo-fijo/">Plazo fijo</a><a href="../vacaciones/">Vacaciones</a></nav></div></header>
+<main><h1>¿Cuotas o contado?</h1>
+<p class="lead">Compará el precio contado con lo que realmente valen las cuotas hoy.</p>
+<div class="card"><div class="grid">
+<div><label for="c">Precio contado ($)</label><input id="c" inputmode="decimal" placeholder="Ej: 900000"></div>
+<div><label for="n">Cantidad de cuotas</label><input id="n" inputmode="numeric" value="6"></div>
+<div><label for="q">Valor de cada cuota ($)</label><input id="q" inputmode="decimal" placeholder="Ej: 160000"></div>
+<div><label for="i">Inflación / tasa mensual (%)</label><input id="i" inputmode="decimal"></div>
+<div><label for="p0">Primera cuota</label><select id="p0"><option value="1">Al mes siguiente</option><option value="0">Hoy</option></select></div>
+</div><div class="res" id="out">Completá los datos.</div></div>
+<h2>Cómo se calcula</h2>
+<p>Con inflación, una cuota que pagás dentro de varios meses vale menos en pesos de hoy. Por eso traemos cada cuota a valor presente dividiéndola por (1 + inflación mensual) elevada a la cantidad de meses. Si la suma da menos que el precio de contado, las cuotas convienen.</p>
+<p>También calculamos la <b>tasa implícita</b> de la financiación: la tasa mensual a la que el plan de cuotas equivale al precio contado. Compararla con la inflación o con la tasa de un plazo fijo te dice si te están cobrando intereses reales.</p>
+<script>
+getJSON('https://api.argentinadatos.com/v1/finanzas/indices/inflacion',720).then(s=>{if(!$('i').value){$('i').value=fmt(s[s.length-1].valor,1);calc()}}).catch(()=>{});
+function pv(q,n,r,s){let t=0;for(let k=0;k<n;k++)t+=q/Math.pow(1+r,k+s);return t}
+function calc(){const c=num('c'),n=parseInt($('n').value),q=num('q'),i=num('i')/100,s=+$('p0').value;if(!(c>0&&n>0&&q>0&&i>=0))return;
+const v=pv(q,n,i,s),tot=q*n;let lo=-0.5,hi=1;for(let k=0;k<100;k++){const mid=(lo+hi)/2;pv(q,n,mid,s)>c?lo=mid:hi=mid}const tir=(lo+hi)/2;
+const ok=v<c;$('out').innerHTML=`<div class="big" style="color:var(${ok?'--acc2':'--warn'})">${ok?'Conviene en cuotas':'Conviene de contado'}</div>
+<table><tr><td>Total a pagar en cuotas</td><td class="n">${ars(tot)}</td></tr><tr><td>Recargo nominal sobre contado</td><td class="n">${fmt((tot/c-1)*100,1)}%</td></tr>
+<tr><td>Valor actual de las cuotas (a ${fmt(i*100,1)}% mensual)</td><td class="n">${ars(v)}</td></tr><tr><td>${ok?'Ahorro':'Costo extra'} en pesos de hoy</td><td class="n">${ars(Math.abs(c-v))}</td></tr>
+<tr><td>Tasa implícita mensual de la financiación</td><td class="n">${fmt(tir*100,2)}%</td></tr></table>`}
+['c','n','q','i','p0'].forEach(x=>$(x).addEventListener('input',calc));
+</script>
+<h2>Preguntas frecuentes</h2><details><summary>¿Cuándo conviene pagar en cuotas?</summary><p>Cuando el valor actual de las cuotas, descontado por la inflación o por lo que te rendiría ese dinero, es menor que el precio de contado. Con cuotas sin interés y precio igual al contado, casi siempre conviene financiarse.</p></details><details><summary>¿Qué es la tasa implícita de las cuotas?</summary><p>Es la tasa mensual que iguala el precio contado con el flujo de cuotas. Si es menor que la inflación mensual esperada, las cuotas te salen más baratas en términos reales.</p></details><details><summary>¿Qué inflación uso?</summary><p>La calculadora propone la última inflación mensual del INDEC. Podés reemplazarla por la que esperes para los próximos meses o por la tasa mensual de un plazo fijo.</p></details>
+<p class="note">Actualizado: 2026-12-05. Los resultados son estimativos y no constituyen asesoramiento contable, legal ni financiero.</p></main>
+<footer>Cuentas Claras — calculadoras gratuitas para Argentina. Datos en vivo: <a href="https://dolarapi.com" rel="nofollow">DolarApi</a> y <a href="https://argentinadatos.com" rel="nofollow">ArgentinaDatos</a> (INDEC, BCRA). · <a href="../acerca/">Acerca de</a></footer>
+</body></html>

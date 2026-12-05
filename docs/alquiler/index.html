@@ -1,0 +1,49 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de alquiler 2026: actualización por IPC o ICL</title><meta name="description" content="Calculá el aumento de tu alquiler con IPC (INDEC) o ICL (BCRA): cada 3, 4, 6 o 12 meses, con el monto de cada período y el próximo ajuste. Datos oficiales actualizados.">
+<link rel="canonical" href="https://gyldenn.github.io/cuentas-claras/alquiler/"><meta property="og:title" content="Calculadora de alquiler 2026: actualización por IPC o ICL">
+<meta property="og:description" content="Calculá el aumento de tu alquiler con IPC (INDEC) o ICL (BCRA): cada 3, 4, 6 o 12 meses, con el monto de cada período y el próximo ajuste. Datos oficiales actualizados."><meta property="og:type" content="website"><meta property="og:url" content="https://gyldenn.github.io/cuentas-claras/alquiler/">
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/common.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de alquiler 2026: actualización por IPC o ICL", "url": "https://gyldenn.github.io/cuentas-claras/alquiler/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo se actualiza un alquiler en 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Desde el DNU 70/2023 las partes acuerdan libremente el índice y la frecuencia. Lo más común es ajustar por IPC del INDEC cada 3, 4 o 6 meses. Los contratos firmados bajo la Ley 27.551 (entre julio de 2020 y diciembre de 2023) se ajustan una vez por año por ICL."}}, {"@type": "Question", "name": "¿Qué es el ICL?", "acceptedAnswer": {"@type": "Answer", "text": "El Índice para Contratos de Locación que publica diariamente el BCRA. Combina en partes iguales la inflación y la variación de los salarios (RIPTE). El aumento es el cociente entre el ICL de la fecha de ajuste y el de la fecha de inicio."}}, {"@type": "Question", "name": "¿Qué meses de IPC se usan?", "acceptedAnswer": {"@type": "Answer", "text": "Depende de lo que diga el contrato. Como el INDEC publica la inflación a mediados del mes siguiente, muchos contratos usan los últimos meses publicados al momento del ajuste. Por eso la calculadora permite elegir el rezago."}}, {"@type": "Question", "name": "¿Qué pasa si todavía no se publicó la inflación?", "acceptedAnswer": {"@type": "Answer", "text": "La calculadora estima los meses faltantes con la última inflación mensual publicada y los marca como estimados."}}]}</script></head><body>
+<header class="top"><div class="in"><a class="brand" href="../">Cuentas Claras</a><nav><a href="../dolar-hoy/">Dólar hoy</a><a href="../aguinaldo/">Aguinaldo</a><a href="../sueldo-neto/">Sueldo neto</a><a href="../inflacion/">Inflación</a><a href="../alquiler/">Alquiler</a><a href="../cuotas-o-contado/">Cuotas</a><a href="../plazo-fijo/">Plazo fijo</a><a href="../vacaciones/">Vacaciones</a></nav></div></header>
+<main><h1>Calculadora de alquiler (IPC o ICL)</h1>
+<p class="lead">Mirá cuánto vas a pagar en cada período de tu contrato con datos oficiales.</p>
+<div class="card"><div class="grid">
+<div><label for="m">Alquiler inicial ($)</label><input id="m" inputmode="decimal" placeholder="Ej: 500000"></div>
+<div><label for="ini">Inicio del contrato</label><input id="ini" type="month"></div>
+<div><label for="idx">Índice</label><select id="idx"><option value="ipc">IPC (INDEC)</option><option value="icl">ICL (BCRA)</option></select></div>
+<div><label for="fr">Ajuste cada</label><select id="fr"><option>3</option><option>4</option><option selected>6</option><option>12</option></select></div>
+<div><label for="dur">Duración (meses)</label><input id="dur" inputmode="numeric" value="24"></div>
+<div id="lagw"><label for="lag">IPC usado (rezago)</label><select id="lag"><option value="1">Hasta el mes anterior al ajuste</option><option value="2" selected>Hasta 2 meses antes (último publicado)</option></select></div>
+</div><div class="res" id="out">Completá el monto y la fecha de inicio.</div></div>
+<h2>Cómo se calcula</h2>
+<p><b>Por IPC:</b> en cada ajuste el alquiler se multiplica por la inflación acumulada de los meses del período (por ejemplo, 6 meses para ajustes semestrales). La inflación acumulada se obtiene encadenando las variaciones mensuales, no sumándolas.</p>
+<p><b>Por ICL:</b> el nuevo alquiler es el anterior multiplicado por el cociente entre el ICL del día del ajuste y el ICL del ajuste anterior (o del inicio del contrato).</p>
+<p class="note">Revisá siempre la cláusula de actualización de tu contrato: el índice, la frecuencia y los meses a considerar son los que pactaron las partes.</p>
+<script>
+let IPC=null,ICL={};const mk=(y,m)=>`${y}-${String(m).padStart(2,'0')}`;
+function addM(k,n){let [y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return mk(y,m)}
+async function ipc(){if(!IPC){const s=await getJSON('https://api.argentinadatos.com/v1/finanzas/indices/inflacion',720);IPC={};s.forEach(x=>IPC[x.fecha.slice(0,7)]=x.valor);IPC._last=s[s.length-1]}return IPC}
+async function icl(desde){const k=desde;if(!ICL[k]){const r=await getJSON(`https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/40?desde=${desde}-01&limit=3000`,360);const m={};r.results[0].detalle.forEach(x=>m[x.fecha]=x.valor);ICL[k]=m}return ICL[k]}
+function iclAt(m,date){for(let i=0;i<10;i++){const d=new Date(date+'T00:00');d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);if(m[k])return m[k]}return null}
+async function calc(){const m=num('m'),ini=$('ini').value,fr=+$('fr').value,dur=+$('dur').value||24,idx=$('idx').value,lag=+$('lag').value;
+$('lagw').style.display=idx==='ipc'?'':'none';if(!(m>0)||!ini)return;$('out').textContent='Calculando…';
+try{let rows=[],cur=m,est=false;const today=new Date().toISOString().slice(0,7);
+if(idx==='ipc'){const I=await ipc();const lastV=I._last.valor;
+for(let k=fr;k<dur;k+=fr){const adj=addM(ini,k);let f=1,e=false;for(let j=0;j<fr;j++){const mm=addM(adj,-lag-j);if(I[mm]!==undefined)f*=1+I[mm]/100;else{f*=1+lastV/100;e=true}}
+cur*=f;est=est||e;rows.push([adj,cur,(f-1)*100,e])}}
+else{const M=await icl(ini);let prevDate=ini+'-01',prev=iclAt(M,prevDate);const lastK=Object.keys(M).sort().pop();
+for(let k=fr;k<dur;k+=fr){const adj=addM(ini,k);const d=adj+'-01';let v=iclAt(M,d),e=false;if(!v){v=M[lastK];e=true}if(!prev)break;const f=v/prev;cur*=f;est=est||e;rows.push([adj,cur,(f-1)*100,e]);prev=v;if(e)break}}
+const next=rows.find(r=>r[0]>=today);
+$('out').innerHTML=(next?`<div class="note">Próximo ajuste: ${next[0]}</div><div class="big">${ars(next[1])}</div>`:'')+
+`<table><tr><th>Desde</th><th class="n">Alquiler</th><th class="n">Aumento</th></tr><tr><td>${ini}</td><td class="n">${ars(m)}</td><td class="n">—</td></tr>`+
+rows.map(r=>`<tr><td>${r[0]}${r[3]?' <span class="note">(estimado)</span>':''}</td><td class="n">${ars(r[1])}</td><td class="n">${fmt(r[2],1)}%</td></tr>`).join('')+'</table>'+
+(est?'<p class="note">Los períodos marcados como estimados usan la última inflación publicada porque el dato oficial todavía no existe.</p>':'')}
+catch(e){$('out').innerHTML='<span class="warn">No se pudieron cargar los índices. Reintentá en unos minutos.</span>'}}
+const t=new Date();$('ini').value=mk(t.getFullYear()-1,t.getMonth()+1);
+['m','ini','idx','fr','dur','lag'].forEach(i=>$(i).addEventListener('change',calc));$('m').addEventListener('input',calc);calc();
+</script>
+<h2>Preguntas frecuentes</h2><details><summary>¿Cómo se actualiza un alquiler en 2026?</summary><p>Desde el DNU 70/2023 las partes acuerdan libremente el índice y la frecuencia. Lo más común es ajustar por IPC del INDEC cada 3, 4 o 6 meses. Los contratos firmados bajo la Ley 27.551 (entre julio de 2020 y diciembre de 2023) se ajustan una vez por año por ICL.</p></details><details><summary>¿Qué es el ICL?</summary><p>El Índice para Contratos de Locación que publica diariamente el BCRA. Combina en partes iguales la inflación y la variación de los salarios (RIPTE). El aumento es el cociente entre el ICL de la fecha de ajuste y el de la fecha de inicio.</p></details><details><summary>¿Qué meses de IPC se usan?</summary><p>Depende de lo que diga el contrato. Como el INDEC publica la inflación a mediados del mes siguiente, muchos contratos usan los últimos meses publicados al momento del ajuste. Por eso la calculadora permite elegir el rezago.</p></details><details><summary>¿Qué pasa si todavía no se publicó la inflación?</summary><p>La calculadora estima los meses faltantes con la última inflación mensual publicada y los marca como estimados.</p></details>
+<p class="note">Actualizado: 2026-12-05. Los resultados son estimativos y no constituyen asesoramiento contable, legal ni financiero.</p></main>
+<footer>Cuentas Claras — calculadoras gratuitas para Argentina. Datos en vivo: <a href="https://dolarapi.com" rel="nofollow">DolarApi</a> y <a href="https://argentinadatos.com" rel="nofollow">ArgentinaDatos</a> (INDEC, BCRA). · <a href="../acerca/">Acerca de</a></footer>
+</body></html>

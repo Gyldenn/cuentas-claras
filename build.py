@@ -8,7 +8,7 @@ SITE = "Cuentas Claras"
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "docs"
 NAV = [("dolar-hoy/", "Dólar hoy"), ("aguinaldo/", "Aguinaldo"), ("sueldo-neto/", "Sueldo neto"),
-       ("inflacion/", "Inflación"), ("plazo-fijo/", "Plazo fijo"), ("vacaciones/", "Vacaciones")]
+       ("inflacion/", "Inflación"), ("alquiler/", "Alquiler"), ("cuotas-o-contado/", "Cuotas"), ("plazo-fijo/", "Plazo fijo"), ("vacaciones/", "Vacaciones")]
 
 TPL = """<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
