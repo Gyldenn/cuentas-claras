@@ -1,0 +1,29 @@
+<!--META {"path":"aguinaldo/","title":"Calculadora de aguinaldo 2026: SAC de diciembre bruto, neto y proporcional","desc":"Calculá tu aguinaldo (SAC) de diciembre 2026 o junio: completo o proporcional por días trabajados, con descuentos de jubilación, PAMI y obra social. Gratis y al instante.","faq":[["¿Cuándo se paga el aguinaldo de diciembre?","La segunda cuota del SAC vence el 18 de diciembre. La primera cuota vence el 30 de junio, con un plazo adicional de 4 días hábiles para el pago."],["¿Cómo se calcula el aguinaldo?","Es el 50% de la mayor remuneración mensual bruta devengada en el semestre (enero-junio o julio-diciembre). Si no trabajaste el semestre completo, se paga en proporción a los días trabajados."],["¿El aguinaldo tiene descuentos?","Sí. Se descuentan los mismos aportes que al sueldo: 11% jubilación, 3% Ley 19.032 (PAMI) y 3% obra social. Puede corresponder además retención de Ganancias según tus ingresos."],["¿Se cobra aguinaldo si renuncio o me despiden?","Sí. Al terminar la relación laboral se paga el SAC proporcional al tiempo trabajado en el semestre, junto con la liquidación final."]]}-->
+<h1>Calculadora de aguinaldo (SAC) 2026</h1>
+<p class="lead">Completo o proporcional, en bruto y en neto. Válido para el aguinaldo de diciembre y de junio.</p>
+<div class="card"><div class="grid">
+<div><label for="s">Mejor sueldo bruto del semestre ($)</label><input id="s" inputmode="decimal" placeholder="Ej: 1200000"></div>
+<div><label for="sem">Semestre</label><select id="sem"><option value="2">2.º semestre (jul-dic) · pago diciembre</option><option value="1">1.er semestre (ene-jun) · pago junio</option></select></div>
+<div><label for="ini">Fecha de ingreso (si entraste en el semestre)</label><input id="ini" type="date"></div>
+<div><label for="fin">Fecha de egreso (si te fuiste en el semestre)</label><input id="fin" type="date"></div>
+</div><div class="res" id="out">Ingresá tu sueldo para ver el resultado.</div></div>
+<h2>Cómo se calcula el aguinaldo</h2>
+<p>El Sueldo Anual Complementario (SAC) equivale a <b>la mitad de la mejor remuneración mensual bruta</b> que cobraste en cada semestre (arts. 121 y 122 de la Ley de Contrato de Trabajo y Ley 23.041). Se incluyen horas extra, comisiones y adicionales remunerativos del mes de mayor sueldo.</p>
+<p>Si no trabajaste los seis meses completos, el aguinaldo es proporcional: <b>(mejor sueldo ÷ 2) × días trabajados ÷ días del semestre</b>. El primer semestre tiene 181 días (182 en años bisiestos) y el segundo, 184.</p>
+<h2>Ejemplo</h2>
+<p>Si tu mejor sueldo bruto entre julio y diciembre fue de $1.200.000 y trabajaste todo el semestre, el aguinaldo bruto es $600.000. Con descuentos del 17% (jubilación, PAMI y obra social) cobrás en mano aproximadamente $498.000.</p>
+<script>
+function dias(a,b){return Math.round((b-a)/864e5)+1}
+function calc(){const s=num('s');if(!(s>0)){$('out').textContent='Ingresá tu sueldo para ver el resultado.';return}
+const y=new Date().getFullYear();const sem=$('sem').value;
+const a=sem==='1'?new Date(y,0,1):new Date(y,6,1), b=sem==='1'?new Date(y,5,30):new Date(y,11,31);
+let i=$('ini').value?new Date($('ini').value+'T00:00'):a, f=$('fin').value?new Date($('fin').value+'T00:00'):b;
+if(i<a)i=a;if(f>b)f=b;const tot=dias(a,b),tr=Math.max(0,Math.min(tot,dias(i,f)));
+const bruto=s/2*tr/tot, desc=bruto*.17;
+$('out').innerHTML=`<div class="note">Aguinaldo neto estimado</div><div class="big">${ars(bruto-desc)}</div>
+<table><tr><td>Aguinaldo bruto (${tr} de ${tot} días)</td><td class="n">${ars(bruto)}</td></tr>
+<tr><td>Jubilación 11%</td><td class="n">− ${ars(bruto*.11)}</td></tr><tr><td>Ley 19.032 (PAMI) 3%</td><td class="n">− ${ars(bruto*.03)}</td></tr>
+<tr><td>Obra social 3%</td><td class="n">− ${ars(bruto*.03)}</td></tr></table>
+<p class="note">No incluye cuota sindical ni retención de Ganancias, que dependen de tu situación.</p>`}
+['s','sem','ini','fin'].forEach(i=>$(i).addEventListener('input',calc));
+</script>

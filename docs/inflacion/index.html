@@ -1,0 +1,36 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de inflación Argentina: actualizá montos por IPC INDEC</title><meta name="description" content="Calculadora de inflación con datos oficiales del INDEC: actualizá un precio, sueldo o alquiler entre dos meses y mirá la inflación mensual, acumulada e interanual.">
+<link rel="canonical" href="https://gyldenn.github.io/cuentas-claras/inflacion/"><meta property="og:title" content="Calculadora de inflación Argentina: actualizá montos por IPC INDEC">
+<meta property="og:description" content="Calculadora de inflación con datos oficiales del INDEC: actualizá un precio, sueldo o alquiler entre dos meses y mirá la inflación mensual, acumulada e interanual."><meta property="og:type" content="website"><meta property="og:url" content="https://gyldenn.github.io/cuentas-claras/inflacion/">
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/common.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de inflación Argentina: actualizá montos por IPC INDEC", "url": "https://gyldenn.github.io/cuentas-claras/inflacion/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿De dónde salen los datos de inflación?", "acceptedAnswer": {"@type": "Answer", "text": "Del Índice de Precios al Consumidor (IPC) que publica el INDEC todos los meses, obtenido de la API pública de ArgentinaDatos."}}, {"@type": "Question", "name": "¿Cómo se calcula la inflación acumulada?", "acceptedAnswer": {"@type": "Answer", "text": "Se encadenan las variaciones mensuales: se multiplica (1 + inflación de cada mes) y al resultado se le resta 1. No es la suma de los porcentajes."}}, {"@type": "Question", "name": "¿Cuándo publica el INDEC la inflación?", "acceptedAnswer": {"@type": "Answer", "text": "Habitualmente a mediados de cada mes se publica el dato del mes anterior."}}]}</script></head><body>
+<header class="top"><div class="in"><a class="brand" href="../">Cuentas Claras</a><nav><a href="../dolar-hoy/">Dólar hoy</a><a href="../aguinaldo/">Aguinaldo</a><a href="../sueldo-neto/">Sueldo neto</a><a href="../inflacion/">Inflación</a><a href="../plazo-fijo/">Plazo fijo</a><a href="../vacaciones/">Vacaciones</a></nav></div></header>
+<main><h1>Calculadora de inflación (IPC INDEC)</h1>
+<p class="lead">¿Cuánto vale hoy un monto de otra fecha? Actualizalo con la inflación oficial.</p>
+<div class="card"><div class="grid">
+<div><label for="m">Monto ($)</label><input id="m" inputmode="decimal" value="100000"></div>
+<div><label for="d">Precio de (mes)</label><input id="d" type="month"></div>
+<div><label for="h">Llevado a (mes)</label><input id="h" type="month"></div>
+</div><div class="res" id="out">Cargando datos del INDEC…</div></div>
+<div class="card"><h2 style="margin-top:0">Inflación de los últimos 12 meses</h2><table id="t12"><tbody></tbody></table></div>
+<h2>Cómo usar la calculadora</h2>
+<p>Elegí el mes del monto original y el mes al que querés actualizarlo. La calculadora encadena la inflación mensual de todos los meses posteriores al de origen, hasta el de destino inclusive. Sirve para saber si tu sueldo le ganó a la inflación, cuánto debería valer hoy un alquiler o comparar precios de distintos años.</p>
+<p>Ejemplo: si un producto costaba $100.000 y la inflación acumulada del período fue 30%, hoy debería costar $130.000 para mantener su valor real.</p>
+<script>
+let S=[];const key=f=>f.slice(0,7);
+async function load(){try{S=await getJSON('https://api.argentinadatos.com/v1/finanzas/indices/inflacion',720);
+const last=key(S[S.length-1].fecha);const [y,mo]=last.split('-').map(Number);$('h').value=last;$('d').value=`${y-1}-${String(mo).padStart(2,'0')}`;$('h').max=last;$('d').max=last;
+const tb=document.querySelector('#t12 tbody');let acc=1;S.slice(-12).forEach(x=>{acc*=1+x.valor/100;tb.insertAdjacentHTML('afterbegin',`<tr><td>${new Date(x.fecha).toLocaleDateString('es-AR',{month:'long',year:'numeric',timeZone:'UTC'})}</td><td class="n">${fmt(x.valor,1)}%</td></tr>`)});
+tb.insertAdjacentHTML('afterbegin',`<tr><th>Interanual (12 meses)</th><th class="n">${fmt((acc-1)*100,1)}%</th></tr>`);calc()}
+catch(e){$('out').innerHTML='<span class="warn">No se pudieron cargar los datos. Reintentá más tarde.</span>'}}
+function calc(){if(!S.length)return;const m=num('m'),d=$('d').value,h=$('h').value;if(!(m>0)||!d||!h)return;
+const a=d<h?d:h,b=d<h?h:d;let f=1;S.forEach(x=>{const k=key(x.fecha);if(k>a&&k<=b)f*=1+x.valor/100});
+const r=d<=h?m*f:m/f;
+$('out').innerHTML=`<div class="big">${ars(r)}</div><div class="note">${ars(m)} de ${d} equivalen a ${ars(r)} de ${h}. Inflación acumulada del período: <b>${fmt((f-1)*100,1)}%</b>.</div>`}
+['m','d','h'].forEach(i=>$(i).addEventListener('input',calc));load();
+</script>
+<h2>Preguntas frecuentes</h2><details><summary>¿De dónde salen los datos de inflación?</summary><p>Del Índice de Precios al Consumidor (IPC) que publica el INDEC todos los meses, obtenido de la API pública de ArgentinaDatos.</p></details><details><summary>¿Cómo se calcula la inflación acumulada?</summary><p>Se encadenan las variaciones mensuales: se multiplica (1 + inflación de cada mes) y al resultado se le resta 1. No es la suma de los porcentajes.</p></details><details><summary>¿Cuándo publica el INDEC la inflación?</summary><p>Habitualmente a mediados de cada mes se publica el dato del mes anterior.</p></details>
+<p class="note">Actualizado: 2026-12-05. Los resultados son estimativos y no constituyen asesoramiento contable, legal ni financiero.</p></main>
+<footer>Cuentas Claras — calculadoras gratuitas para Argentina. Datos en vivo: <a href="https://dolarapi.com" rel="nofollow">DolarApi</a> y <a href="https://argentinadatos.com" rel="nofollow">ArgentinaDatos</a> (INDEC, BCRA). · <a href="../acerca/">Acerca de</a></footer>
+</body></html>

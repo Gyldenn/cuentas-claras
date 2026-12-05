@@ -1,0 +1,29 @@
+<!--META {"path":"plazo-fijo/","title":"Simulador de plazo fijo 2026: tasas de bancos hoy y rendimiento real","desc":"Simulá tu plazo fijo con las tasas actuales de los bancos argentinos (BCRA): interés ganado, TEA y si le gana a la inflación. Ranking de tasas actualizado.","faq":[["¿Cómo se calcula el interés de un plazo fijo?","Interés = capital × TNA × días ÷ 365. La TNA (tasa nominal anual) es la que informa cada banco."],["¿Qué es la TEA?","La tasa efectiva anual: lo que ganarías en un año si renovaras el plazo fijo reinvirtiendo los intereses cada vez."],["¿El plazo fijo le gana a la inflación?","Depende del momento. Para comparar, convertimos la TNA a una tasa mensual y la comparamos con la última inflación mensual publicada por el INDEC."]]}-->
+<h1>Simulador de plazo fijo</h1>
+<p class="lead">Tasas de los bancos en vivo y comparación con la inflación.</p>
+<div class="card"><div class="grid">
+<div><label for="c">Capital ($)</label><input id="c" inputmode="decimal" value="1000000"></div>
+<div><label for="dd">Plazo (días)</label><input id="dd" inputmode="numeric" value="30"></div>
+<div><label for="b">Banco</label><select id="b"><option value="">Cargando…</option></select></div>
+<div><label for="tna">TNA (%)</label><input id="tna" inputmode="decimal"></div>
+</div><div class="res" id="out">Cargando tasas…</div></div>
+<div class="card"><h2 style="margin-top:0">Ranking de tasas (clientes)</h2><table id="rk"><tbody></tbody></table></div>
+<h2>Cómo funciona</h2>
+<p>El plazo fijo tradicional paga una tasa nominal anual (TNA) que se aplica en proporción a los días del plazo. Al vencimiento recibís el capital más los intereses. Si lo renovás reinvirtiendo los intereses, la ganancia anual efectiva (TEA) es mayor a la TNA por el efecto del interés compuesto.</p>
+<p>Para saber si ganaste en términos reales hay que comparar con la inflación del mismo período: si la tasa mensual del plazo fijo es menor a la inflación mensual, tu dinero pierde poder de compra aunque crezca en pesos.</p>
+<script>
+let B=[],INF=null;
+async function load(){try{const [b,inf]=await Promise.all([getJSON('https://api.argentinadatos.com/v1/finanzas/tasas/plazoFijo',180),getJSON('https://api.argentinadatos.com/v1/finanzas/indices/inflacion',720)]);
+INF=inf[inf.length-1];B=b.filter(x=>x.tnaClientes>0).sort((x,y)=>y.tnaClientes-x.tnaClientes);
+const s=$('b');s.innerHTML='<option value="">Otra tasa (ingresar TNA)</option>';const rk=document.querySelector('#rk tbody');
+B.forEach((x,i)=>{const n=x.entidad.replace(/^BANCO /,'Banco ').toLowerCase().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');s.insertAdjacentHTML('beforeend',`<option value="${i}" ${i===0?'selected':''}>${n} — ${fmt(x.tnaClientes*100,1)}%</option>`);rk.insertAdjacentHTML('beforeend',`<tr><td>${n}</td><td class="n">${fmt(x.tnaClientes*100,2)}%</td></tr>`)});
+pick()}catch(e){$('out').innerHTML='<span class="warn">No se pudieron cargar las tasas. Ingresá la TNA manualmente.</span>'}}
+function pick(){const i=$('b').value;if(i!=='')$('tna').value=fmt(B[i].tnaClientes*100,2);calc()}
+function calc(){const c=num('c'),d=num('dd'),t=num('tna')/100;if(!(c>0&&d>0&&t>0))return;
+const int=c*t*d/365,tea=Math.pow(1+t*d/365,365/d)-1,tem=Math.pow(1+t*30/365,1)-1;
+let real='';if(INF){const im=INF.valor/100;const r=(1+tem)/(1+im)-1;real=`<tr><td>Tasa mensual vs. inflación de ${new Date(INF.fecha).toLocaleDateString('es-AR',{month:'long',timeZone:'UTC'})} (${fmt(INF.valor,1)}%)</td><td class="n" style="color:var(${r>=0?'--acc2':'--warn'})">${r>=0?'Le gana':'Pierde'} (${fmt(r*100,2)}% real)</td></tr>`}
+$('out').innerHTML=`<div class="note">Interés ganado en ${d} días</div><div class="big">${ars(int)}</div>
+<table><tr><td>Total al vencimiento</td><td class="n">${ars(c+int)}</td></tr><tr><td>TEA (renovando)</td><td class="n">${fmt(tea*100,2)}%</td></tr>
+<tr><td>Tasa efectiva mensual</td><td class="n">${fmt(tem*100,2)}%</td></tr>${real}</table>`}
+$('b').addEventListener('input',pick);['c','dd','tna'].forEach(i=>$(i).addEventListener('input',calc));load();
+</script>

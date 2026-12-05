@@ -1,0 +1,23 @@
+<!--META {"path":"sueldo-neto/","title":"Calculadora de sueldo neto 2026: de bruto a neto y de neto a bruto","desc":"Calculá cuánto cobrás en mano: sueldo bruto a neto con descuentos de jubilación (11%), PAMI (3%), obra social (3%) y sindicato. También convertí de neto a bruto.","faq":[["¿Qué descuentos tiene el sueldo en Argentina?","Para un empleado en relación de dependencia: 11% jubilación, 3% Ley 19.032 (PAMI) y 3% obra social, en total 17%. Puede sumarse cuota sindical (generalmente entre 2% y 3%) y retención del impuesto a las Ganancias si superás el mínimo no imponible."],["¿Qué es el sueldo bruto?","Es la remuneración total antes de descuentos: básico, antigüedad, presentismo, horas extra y demás conceptos remunerativos."],["¿Los conceptos no remunerativos tienen descuentos?","En general no llevan aportes jubilatorios, aunque algunos convenios establecen aportes de obra social sobre ellos. Por eso conviene sumarlos aparte."]]}-->
+<h1>Calculadora de sueldo neto</h1>
+<p class="lead">Pasá de bruto a neto (o al revés) con los descuentos de ley.</p>
+<div class="card"><div class="grid">
+<div><label for="modo">Quiero calcular</label><select id="modo"><option value="b2n">Bruto → neto</option><option value="n2b">Neto → bruto</option></select></div>
+<div><label for="m" id="ml">Sueldo bruto remunerativo ($)</label><input id="m" inputmode="decimal" placeholder="Ej: 1500000"></div>
+<div><label for="nr">No remunerativo ($, opcional)</label><input id="nr" inputmode="decimal" value="0"></div>
+<div><label for="sind">Cuota sindical (%)</label><input id="sind" inputmode="decimal" value="0"></div>
+</div><div class="res" id="out">Ingresá un monto para ver el resultado.</div></div>
+<h2>Cómo se calcula</h2>
+<p>Sobre el sueldo bruto remunerativo se descuentan los <b>aportes del trabajador</b>: 11% para el sistema jubilatorio (SIPA), 3% para el INSSJP-PAMI (Ley 19.032) y 3% para la obra social. Si estás afiliado a un sindicato se descuenta además la cuota sindical que fija tu convenio.</p>
+<p>Los aportes tienen un <b>tope</b> (base imponible máxima) que ANSES actualiza periódicamente: si tu sueldo lo supera, los descuentos se calculan sobre el tope. Esta calculadora no aplica el tope ni la retención de Ganancias.</p>
+<script>
+function calc(){const modo=$('modo').value;$('ml').textContent=modo==='b2n'?'Sueldo bruto remunerativo ($)':'Sueldo neto deseado ($)';
+const m=num('m'),nr=num('nr')||0,si=(num('sind')||0)/100;if(!(m>0)){$('out').textContent='Ingresá un monto para ver el resultado.';return}
+const t=.17+si;const bruto=modo==='b2n'?m:(m-nr)/(1-t);const neto=bruto*(1-t)+nr;
+$('out').innerHTML=`<div class="note">${modo==='b2n'?'Sueldo neto estimado':'Sueldo bruto necesario'}</div><div class="big">${ars(modo==='b2n'?neto:bruto)}</div>
+<table><tr><td>Bruto remunerativo</td><td class="n">${ars(bruto)}</td></tr><tr><td>Jubilación 11%</td><td class="n">− ${ars(bruto*.11)}</td></tr>
+<tr><td>Ley 19.032 (PAMI) 3%</td><td class="n">− ${ars(bruto*.03)}</td></tr><tr><td>Obra social 3%</td><td class="n">− ${ars(bruto*.03)}</td></tr>
+${si?`<tr><td>Sindicato ${fmt(si*100,1)}%</td><td class="n">− ${ars(bruto*si)}</td></tr>`:''}${nr?`<tr><td>No remunerativo</td><td class="n">+ ${ars(nr)}</td></tr>`:''}
+<tr><th>Neto</th><th class="n">${ars(neto)}</th></tr></table>`}
+['modo','m','nr','sind'].forEach(i=>$(i).addEventListener('input',calc));
+</script>

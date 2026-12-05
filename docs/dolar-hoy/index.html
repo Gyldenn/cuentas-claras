@@ -1,0 +1,37 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dólar hoy: blue, oficial, MEP, CCL y tarjeta + conversor de pesos</title><meta name="description" content="Cotización del dólar hoy en Argentina en vivo: blue, oficial, MEP (bolsa), contado con liqui, tarjeta y cripto. Conversor de pesos a dólares y de dólares a pesos.">
+<link rel="canonical" href="https://gyldenn.github.io/cuentas-claras/dolar-hoy/"><meta property="og:title" content="Dólar hoy: blue, oficial, MEP, CCL y tarjeta + conversor de pesos">
+<meta property="og:description" content="Cotización del dólar hoy en Argentina en vivo: blue, oficial, MEP (bolsa), contado con liqui, tarjeta y cripto. Conversor de pesos a dólares y de dólares a pesos."><meta property="og:type" content="website"><meta property="og:url" content="https://gyldenn.github.io/cuentas-claras/dolar-hoy/">
+<link rel="stylesheet" href="../assets/style.css"><script src="../assets/common.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Dólar hoy: blue, oficial, MEP, CCL y tarjeta + conversor de pesos", "url": "https://gyldenn.github.io/cuentas-claras/dolar-hoy/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuál es la diferencia entre dólar blue y dólar MEP?", "acceptedAnswer": {"@type": "Answer", "text": "El blue es el que se opera en el mercado informal; el MEP (o bolsa) se obtiene comprando y vendiendo bonos o acciones en pesos y en dólares a través de un broker o home banking, y es legal."}}, {"@type": "Question", "name": "¿Qué es el dólar tarjeta?", "acceptedAnswer": {"@type": "Answer", "text": "Es el valor al que se cobran en pesos los consumos en moneda extranjera con tarjeta: el oficial más las percepciones impositivas vigentes."}}, {"@type": "Question", "name": "¿Cada cuánto se actualiza la cotización?", "acceptedAnswer": {"@type": "Answer", "text": "Los valores se toman de DolarApi y se refrescan cada pocos minutos durante el horario de mercado."}}]}</script></head><body>
+<header class="top"><div class="in"><a class="brand" href="../">Cuentas Claras</a><nav><a href="../dolar-hoy/">Dólar hoy</a><a href="../aguinaldo/">Aguinaldo</a><a href="../sueldo-neto/">Sueldo neto</a><a href="../inflacion/">Inflación</a><a href="../plazo-fijo/">Plazo fijo</a><a href="../vacaciones/">Vacaciones</a></nav></div></header>
+<main><h1>Dólar hoy en Argentina</h1>
+<p class="lead">Cotizaciones en vivo y conversor de pesos a dólares para cada tipo de cambio.</p>
+<div class="card"><table id="tbl"><thead><tr><th>Tipo</th><th class="n">Compra</th><th class="n">Venta</th><th class="n">Actualizado</th></tr></thead><tbody><tr><td colspan="4">Cargando…</td></tr></tbody></table></div>
+<div class="card"><h2 style="margin-top:0">Conversor</h2><div class="grid">
+<div><label for="m">Monto</label><input id="m" inputmode="decimal" value="100"></div>
+<div><label for="dir">Operación</label><select id="dir"><option value="u2a">Dólares → pesos</option><option value="a2u">Pesos → dólares</option></select></div>
+<div><label for="casa">Tipo de cambio</label><select id="casa"></select></div></div>
+<div class="res" id="out"></div></div>
+<h2>Cómo leer las cotizaciones</h2>
+<p><b>Compra</b> es el precio al que te compran tus dólares; <b>venta</b> es el precio al que los comprás. Para pasar pesos a dólares usamos el valor de venta y para pasar dólares a pesos, el de compra. La diferencia entre ambos es la ganancia de quien opera el cambio.</p>
+<p>La <b>brecha cambiaria</b> es cuánto más caro está un dólar alternativo (blue, MEP o CCL) respecto del oficial. Una brecha baja suele indicar menos tensión en el mercado cambiario.</p>
+<script>
+let D=[];
+async function load(){try{D=await getJSON('https://dolarapi.com/v1/dolares',5);
+const tb=document.querySelector('#tbl tbody');tb.innerHTML='';const s=$('casa');s.innerHTML='';
+const of=D.find(x=>x.casa==='oficial');
+D.forEach(x=>{const br=of&&x.casa!=='oficial'&&x.venta?` <span class="note">(brecha ${fmt((x.venta/of.venta-1)*100,1)}%)</span>`:'';
+tb.insertAdjacentHTML('beforeend',`<tr><td>${x.nombre}${br}</td><td class="n">${x.compra?ars(x.compra):'—'}</td><td class="n">${ars(x.venta)}</td><td class="n note">${new Date(x.fechaActualizacion).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}</td></tr>`);
+s.insertAdjacentHTML('beforeend',`<option value="${x.casa}" ${x.casa==='blue'?'selected':''}>${x.nombre}</option>`)});calc()}
+catch(e){document.querySelector('#tbl tbody').innerHTML='<tr><td colspan="4" class="warn">No se pudieron cargar las cotizaciones. Reintentá en unos minutos.</td></tr>'}}
+function calc(){const x=D.find(d=>d.casa===$('casa').value);if(!x)return;const m=num('m');const dir=$('dir').value;
+const r=dir==='u2a'?m*(x.compra||x.venta):m/x.venta;
+$('out').innerHTML=dir==='u2a'?`<div class="big">${ars(r)}</div><div class="note">US$ ${fmt(m)} al dólar ${x.nombre} (compra ${ars(x.compra||x.venta)})</div>`:`<div class="big">US$ ${fmt(r)}</div><div class="note">${ars(m)} al dólar ${x.nombre} (venta ${ars(x.venta)})</div>`}
+['m','dir','casa'].forEach(i=>$(i).addEventListener('input',calc));load();
+</script>
+<h2>Preguntas frecuentes</h2><details><summary>¿Cuál es la diferencia entre dólar blue y dólar MEP?</summary><p>El blue es el que se opera en el mercado informal; el MEP (o bolsa) se obtiene comprando y vendiendo bonos o acciones en pesos y en dólares a través de un broker o home banking, y es legal.</p></details><details><summary>¿Qué es el dólar tarjeta?</summary><p>Es el valor al que se cobran en pesos los consumos en moneda extranjera con tarjeta: el oficial más las percepciones impositivas vigentes.</p></details><details><summary>¿Cada cuánto se actualiza la cotización?</summary><p>Los valores se toman de DolarApi y se refrescan cada pocos minutos durante el horario de mercado.</p></details>
+<p class="note">Actualizado: 2026-12-05. Los resultados son estimativos y no constituyen asesoramiento contable, legal ni financiero.</p></main>
+<footer>Cuentas Claras — calculadoras gratuitas para Argentina. Datos en vivo: <a href="https://dolarapi.com" rel="nofollow">DolarApi</a> y <a href="https://argentinadatos.com" rel="nofollow">ArgentinaDatos</a> (INDEC, BCRA). · <a href="../acerca/">Acerca de</a></footer>
+</body></html>

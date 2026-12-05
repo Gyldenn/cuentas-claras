@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gyldenn.github.io/cuentas-claras/sitemap.xml
