@@ -5,6 +5,8 @@ import json, re, shutil, datetime, pathlib, html
 
 BASE = "https://gyldenn.github.io/cuentas-claras/"  # cambiar al comprar dominio
 SITE = "Cuentas Claras"
+# URL del producto pago (Gumroad). Vacío = no publicado: oculta /planilla/ (draft), el link del menú y los banners.
+PRODUCT_URL = ""
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "docs"
 NAV = [("dolar-hoy/", "Dólar hoy"), ("aguinaldo/", "Aguinaldo"), ("sueldo-neto/", "Sueldo neto"),
@@ -34,10 +36,14 @@ def build():
         shutil.copy(f, OUT / f.name)
     today = datetime.date.today().isoformat()
     urls = []
+    nav_items = NAV + ([("planilla/", "Planilla")] if PRODUCT_URL else [])
     for src in sorted((ROOT / "src").glob("*.html")):
         raw = src.read_text(encoding="utf-8")
         m = re.match(r"<!--META\s*(\{.*?\})\s*-->\s*", raw, re.S)
         meta, body = json.loads(m.group(1)), raw[m.end():]
+        if meta.get("draft") and not PRODUCT_URL:
+            continue
+        body = body.replace("{{PRODUCT_URL}}", PRODUCT_URL)
         path = meta["path"]  # "" para index, "slug/" para el resto
         p = "../" * path.count("/")
         canon = BASE + path
@@ -51,7 +57,11 @@ def build():
             faq_html = "<h2>Preguntas frecuentes</h2>" + "".join(
                 f"<details><summary>{html.escape(q)}</summary><p>{a}</p></details>" for q, a in meta["faq"])
         ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
-        nav = "".join(f'<a href="{p}{u}">{t}</a>' for u, t in NAV)
+        nav = "".join(f'<a href="{p}{u}">{t}</a>' for u, t in nav_items)
+        if PRODUCT_URL and path not in ("", "planilla/", "acerca/"):
+            body += (f'<div class="card promo"><b>¿Llevás tus gastos en pesos y dólares?</b> La <a href="{p}planilla/">Planilla Bimoneda AR</a> '
+                     'para Google Sheets convierte cada movimiento con la cotización del día (oficial, blue, MEP, CCL) y ajusta por inflación. '
+                     f'<a href="{p}planilla/">Ver la planilla →</a></div>')
         page = TPL.format(title=html.escape(meta["title"]), desc=html.escape(meta["desc"]), canon=canon, p=p,
                           ld=ld_html, site=SITE, nav=nav, body=body, faq=faq_html, upd=today)
         dest = OUT / path / "index.html"
