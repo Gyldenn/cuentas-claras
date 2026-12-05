@@ -30,6 +30,8 @@ def build():
     (OUT / "assets").mkdir(parents=True)
     for f in (ROOT / "assets").iterdir():
         shutil.copy(f, OUT / "assets" / f.name)
+    for f in (ROOT / "static").glob("*"):  # archivos sueltos a la raíz (verificaciones, etc.)
+        shutil.copy(f, OUT / f.name)
     today = datetime.date.today().isoformat()
     urls = []
     for src in sorted((ROOT / "src").glob("*.html")):
