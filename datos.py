@@ -37,10 +37,10 @@ def main():
             d += datetime.timedelta(days=1)
     inf = get("https://api.argentinadatos.com/v1/finanzas/indices/inflacion")
     with open(OUT / "inflacion.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["mes", "ipc_mensual_pct"])
+        w = csv.writer(f); w.writerow(["fin_de_mes", "ipc_mensual_pct"])
         for x in inf:
             if x["fecha"] >= "2017-01-01":
-                w.writerow([x["fecha"][:7], x["valor"]])
+                w.writerow([x["fecha"], x["valor"]])
     print("feeds OK:", [p.name for p in OUT.iterdir()])
 
 
