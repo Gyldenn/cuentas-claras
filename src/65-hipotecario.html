@@ -1,0 +1,29 @@
+<!--META {"path":"credito-hipotecario-uva/","title":"Simulador de crédito hipotecario UVA 2026: cuota, ingresos y total a pagar","desc":"Simulá tu crédito hipotecario UVA con el valor de la UVA de hoy: cuota inicial (sistema francés), ingreso mínimo que piden los bancos, total en UVAs y cómo puede subir la cuota.","faq":[["¿Qué es un crédito UVA?","Es un préstamo cuyo capital se expresa en Unidades de Valor Adquisitivo (UVA), que se ajustan todos los días por inflación (CER). La cuota en UVAs es fija en el sistema francés, pero su valor en pesos sube con la inflación."],["¿Qué ingreso me piden para un crédito hipotecario?","En general los bancos piden que la cuota no supere el 25% al 30% de los ingresos netos del hogar. El simulador muestra el ingreso mínimo con el criterio del 25%; cada banco tiene su propia política."],["¿Por qué la cuota sube todos los meses?","Porque la UVA acompaña la inflación. Si los sueldos suben al mismo ritmo, la cuota pesa lo mismo sobre tu ingreso; si suben menos, pesa más. Las normas del BCRA prevén la posibilidad de pedir una extensión del plazo cuando la cuota se despega mucho de la evolución de los salarios: consultalo con tu banco."],["¿La tasa que ingreso es la TNA o la TEA?","Ingresá la TNA (tasa nominal anual) que publica el banco para el crédito UVA. Es la tasa que se suma por encima del ajuste por inflación."]]}-->
+<h1>Simulador de crédito hipotecario UVA</h1>
+<p class="lead">Cuota inicial, ingreso mínimo y total a pagar con el valor de la UVA de hoy.</p>
+<div class="card"><div class="grid">
+<div><label for="m">Monto del préstamo ($)</label><input id="m" inputmode="decimal" value="80.000.000"></div>
+<div><label for="a">Plazo (años)</label><select id="a"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select></div>
+<div><label for="t">TNA del banco (%)</label><input id="t" inputmode="decimal" value="6,5"></div>
+<div><label for="ing">Ingreso neto del hogar ($/mes, opcional)</label><input id="ing" inputmode="decimal" placeholder="Ej: 3.500.000"></div>
+</div><div class="res" id="out">Cargando el valor de la UVA…</div></div>
+<p class="note" id="uv"></p>
+<h2>Cómo se calcula</h2>
+<p>El monto se convierte a UVAs con el valor del día. La cuota se calcula en UVAs con el sistema francés (cuota fija en UVAs) y se pasa a pesos con la UVA de cada mes. Por eso la cuota en pesos sube con la inflación. La primera cuota real puede variar por seguros, gastos y la UVA del día de pago.</p>
+<script>
+let U=null,U12=null;
+async function load(){try{const d=await getJSON('https://api.argentinadatos.com/v1/finanzas/indices/uva',360);U=d[d.length-1];
+const ref=new Date(U.fecha);ref.setFullYear(ref.getFullYear()-1);const r=ref.toISOString().slice(0,10);U12=(d.find(x=>x.fecha>=r)||d[0]).valor;
+$('uv').textContent=`Valor UVA del ${new Date(U.fecha).toLocaleDateString('es-AR',{timeZone:'UTC'})}: ${ars(U.valor)} (variación 12 meses: ${fmt((U.valor/U12-1)*100,1)}%). Fuente: BCRA vía ArgentinaDatos.`;calc()}
+catch(e){$('out').innerHTML='<span class="warn">No se pudo cargar el valor de la UVA. Probá de nuevo en unos minutos.</span>'}}
+function calc(){if(!U)return;const m=num('m'),n=parseInt($('a').value)*12,i=num('t')/100/12,ing=num('ing');if(!(m>0&&n>0&&i>=0))return;
+const mu=m/U.valor,cu=i>0?mu*i/(1-Math.pow(1+i,-n)):mu/n,c=cu*U.valor,tot=cu*n,g=U.valor/U12;
+let rel='';if(ing>0){const p=c/ing;rel=`<tr><td>Cuota / ingreso del hogar</td><td class="n" style="color:var(${p<=.25?'--acc2':p<=.3?'--warn':'--warn'})">${fmt(p*100,1)}% ${p<=.25?'(dentro del 25%)':p<=.3?'(entre 25% y 30%)':'(supera el 30%)'}</td></tr>`}
+$('out').innerHTML=`<div class="note">Primera cuota estimada (capital + interés)</div><div class="big">${ars(c)}</div>
+<table><tr><td>Préstamo en UVAs</td><td class="n">${fmt(mu,0)} UVA</td></tr><tr><td>Cuota fija en UVAs</td><td class="n">${fmt(cu,2)} UVA</td></tr>
+<tr><td>Ingreso mínimo sugerido (cuota ≤ 25%)</td><td class="n">${ars(c/.25)}</td></tr>${rel}
+<tr><td>Total a devolver</td><td class="n">${fmt(tot,0)} UVA (${ars(tot*U.valor)} a valores de hoy)</td></tr>
+<tr><td>Intereses</td><td class="n">${fmt(tot-mu,0)} UVA (${fmt((tot/mu-1)*100,1)}% del capital)</td></tr>
+<tr><td>Cuota en 12 meses si la UVA sube como el último año (${fmt((g-1)*100,1)}%)</td><td class="n">${ars(c*g)}</td></tr></table>`}
+['m','a','t','ing'].forEach(x=>$(x).addEventListener('input',calc));load();
+</script>
