@@ -1,0 +1,57 @@
+<!--META {"path":"indemnizacion-por-despido/","title":"Calculadora de indemnización por despido 2026 (Ley 27.802)","desc":"Calculá tu liquidación final por despido sin causa: indemnización por antigüedad (art. 245), preaviso, integración del mes, SAC y vacaciones proporcionales. Actualizada con la reforma laboral 2026.","faq":[["¿Cómo se calcula la indemnización por despido en 2026?","Un mes de la mejor remuneración mensual, normal y habitual del último año por cada año de antigüedad o fracción mayor a 3 meses (art. 245 LCT, texto de la Ley 27.802). Desde el 6/3/2026 la base excluye el aguinaldo, las vacaciones y los premios que no se pagan todos los meses. Mínimo: un mes de sueldo."],["¿Qué es el tope de la indemnización?","La base no puede superar 3 veces el salario promedio del convenio colectivo. Pero el tope nunca puede reducirla por debajo del 67% de tu remuneración: ese piso, que antes venía del fallo Vizzoti de la Corte, ahora está en la ley."],["¿Cuánto preaviso corresponde?","El empleador debe avisar con 1 mes de anticipación si la antigüedad es de hasta 5 años y 2 meses si es mayor (art. 231). Si no avisa, paga ese tiempo como indemnización sustitutiva. Desde la Ley 27.802 no hay preaviso durante el período de prueba."],["¿Me corresponde indemnización si estoy en período de prueba?","No. El período de prueba es de 6 meses (hasta 8 o 12 meses en empresas chicas si el convenio lo amplía). Durante ese lapso no hay indemnización por antigüedad, preaviso ni integración, pero sí se cobran los días trabajados, el aguinaldo y las vacaciones proporcionales."],["¿La indemnización paga Ganancias o aportes?","La indemnización por antigüedad, el preaviso y la integración del mes no llevan aportes. Los días trabajados, el aguinaldo proporcional y las vacaciones no gozadas sí tienen los descuentos habituales (alrededor del 17%)."],["¿Cambió algo para los despidos anteriores a marzo de 2026?","Se aplica la norma vigente a la fecha del despido. Para despidos anteriores al 6/3/2026 rige el texto previo del art. 245 y el preaviso de 15 días en período de prueba."]]}-->
+<h1>Calculadora de indemnización por despido</h1>
+<p class="lead">Liquidación final por despido sin causa según la Ley de Contrato de Trabajo, con los cambios de la reforma laboral 2026 (Ley 27.802).</p>
+<div class="card"><div class="grid">
+<div><label for="ing">Fecha de ingreso</label><input id="ing" type="date"></div>
+<div><label for="egr">Fecha del despido</label><input id="egr" type="date"></div>
+<div><label for="s">Mejor sueldo bruto mensual del último año ($)</label><input id="s" inputmode="decimal" placeholder="Ej: 1500000"></div>
+<div><label for="tope">Tope del convenio ($, opcional)</label><input id="tope" inputmode="decimal" placeholder="Dejalo vacío si no lo sabés"></div>
+<div><label for="pre">¿Te dieron preaviso?</label><select id="pre"><option value="0">No (despido inmediato)</option><option value="1">Sí, trabajé el preaviso</option></select></div>
+<div><label for="pp">Período de prueba</label><select id="pp"><option value="6">6 meses (general)</option><option value="8">8 meses (empresa de 6 a 100 empleados, si el convenio lo amplía)</option><option value="12">12 meses (empresa de hasta 5 empleados, si el convenio lo amplía)</option></select></div>
+</div><div class="res" id="out">Completá las fechas y el sueldo para ver la liquidación.</div></div>
+<h2>Qué incluye la liquidación por despido sin causa</h2>
+<table><tr><th>Rubro</th><th>Cómo se calcula</th></tr>
+<tr><td>Indemnización por antigüedad (art. 245)</td><td>1 sueldo por año o fracción mayor a 3 meses. Base sin aguinaldo, vacaciones ni premios no mensuales. Tope de 3 veces el promedio del convenio, con piso del 67% del sueldo.</td></tr>
+<tr><td>Preaviso omitido (arts. 231 y 232)</td><td>1 mes con antigüedad de hasta 5 años y 2 meses con más de 5. No corresponde en período de prueba.</td></tr>
+<tr><td>Integración del mes de despido (art. 233)</td><td>Si no hubo preaviso, los días que faltan hasta fin de mes.</td></tr>
+<tr><td>SAC sobre preaviso e integración</td><td>Una doceava parte de esos dos rubros.</td></tr>
+<tr><td>Días trabajados del mes</td><td>Sueldo dividido por los días del mes, por los días trabajados.</td></tr>
+<tr><td>Aguinaldo proporcional (art. 123)</td><td>Medio sueldo por la parte del semestre trabajada.</td></tr>
+<tr><td>Vacaciones no gozadas (art. 156)</td><td>Días de vacaciones proporcionales al año trabajado, pagados a sueldo ÷ 25.</td></tr></table>
+<p>La calculadora supone que el último sueldo coincide con la mejor remuneración del último año y que no se tomaron vacaciones en el año del despido. No contempla agravantes (embarazo, matrimonio, representación gremial, trabajo no registrado) ni lo que disponga tu convenio. Si te ofrecen un acuerdo, compará con este número y consultá a un abogado laboralista o al sindicato antes de firmar.</p>
+<script>
+function liq(ing,egr,s,tope,pre,ppMeses){
+  const D=864e5,fi=new Date(ing+'T00:00'),fe=new Date(egr+'T00:00');if(!(fe>=fi))return null;
+  let meses=(fe.getFullYear()-fi.getFullYear())*12+fe.getMonth()-fi.getMonth();if(fe.getDate()<fi.getDate())meses--;
+  const anios=Math.floor(meses/12),resto=meses%12,antY=(fe-fi)/(365.25*D);
+  const prueba=meses<ppMeses,r={meses,anios,resto,prueba,items:[]};
+  const dm=new Date(fe.getFullYear(),fe.getMonth()+1,0).getDate(),dia=fe.getDate();
+  if(!prueba){
+    const periodos=Math.max(1,anios+(resto>3?1:0));
+    let base=s,nota='';if(tope>0&&tope<s){base=Math.max(tope,s*.67);nota=base>tope?' (piso del 67%)':' (tope de convenio)'}
+    r.periodos=periodos;r.base=base;
+    r.items.push(['Indemnización por antigüedad: '+periodos+' × '+ars(base)+nota,base*periodos,0]);
+    if(!pre){const mp=antY>5?2:1,p=s*mp,integ=dia<dm?s/dm*(dm-dia):0;
+      r.items.push(['Preaviso omitido ('+mp+(mp>1?' meses':' mes')+')',p,0]);
+      if(integ>0)r.items.push(['Integración del mes de despido ('+(dm-dia)+' días)',integ,0]);
+      r.items.push(['SAC sobre preaviso e integración',(p+integ)/12,0]);}
+  }
+  r.items.push(['Días trabajados del mes ('+dia+')',s/dm*dia,1]);
+  const semIni=new Date(fe.getFullYear(),fe.getMonth()<6?0:6,1),semFin=new Date(fe.getFullYear(),fe.getMonth()<6?6:12,1);
+  const desde=fi>semIni?fi:semIni,dSem=Math.round((fe-desde)/D)+1,tSem=Math.round((semFin-semIni)/D);
+  r.items.push(['Aguinaldo proporcional ('+dSem+' de '+tSem+' días)',s/2*dSem/tSem,1]);
+  const aIni=new Date(fe.getFullYear(),0,1),dAnio=Math.round((fe-(fi>aIni?fi:aIni))/D)+1;
+  const ant31=(new Date(fe.getFullYear(),11,31)-fi)/(365.25*D),dv=ant31<5?14:ant31<10?21:ant31<20?28:35;
+  const vac=dv*dAnio/365;r.items.push(['Vacaciones no gozadas ('+fmt(vac,1)+' días)',s/25*vac,1]);
+  r.total=r.items.reduce((a,x)=>a+x[1],0);r.rem=r.items.reduce((a,x)=>a+(x[2]?x[1]:0),0);r.neto=r.total-r.rem*.17;
+  return r}
+function calc(){const ing=$('ing').value,egr=$('egr').value,s=num('s'),t=num('tope');if(!ing||!egr||!(s>0))return;
+  const r=liq(ing,egr,s,t>0?t:0,$('pre').value==='1',parseInt($('pp').value));
+  if(!r){$('out').textContent='La fecha del despido tiene que ser posterior al ingreso.';return}
+  const ant=`Antigüedad: ${r.anios} años y ${r.resto} meses`;
+  const aviso=r.prueba?`<p class="note">Estás dentro del período de prueba: no corresponde indemnización por antigüedad, preaviso ni integración.</p>`:'';
+  const old=new Date(egr+'T00:00')<new Date('2026-03-06T00:00')?`<p class="note">Despido anterior al 6/3/2026: rige el texto previo de la ley (la base podía incluir otros conceptos y había preaviso de 15 días en período de prueba). Tomalo como referencia.</p>`:'';
+  $('out').innerHTML=`<div class="note">${ant}</div><div class="big">${ars(r.total)}</div><div class="note">Total bruto estimado · neto aprox. ${ars(r.neto)}</div>${aviso}${old}<table>${r.items.map(x=>`<tr><td>${x[0]}</td><td class="n">${ars(x[1])}</td></tr>`).join('')}</table><p class="note">Los rubros remunerativos (días trabajados, aguinaldo y vacaciones) tienen descuentos de alrededor del 17%. La indemnización, el preaviso y la integración no llevan aportes.</p>`}
+['ing','egr','s','tope','pre','pp'].forEach(i=>$(i).addEventListener('input',calc));
+$('egr').value=new Date().toISOString().slice(0,10);
+</script>
