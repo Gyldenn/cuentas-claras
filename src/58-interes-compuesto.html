@@ -1,0 +1,32 @@
+<!--META {"path":"interes-compuesto/","title":"Calculadora de interés compuesto con aportes mensuales y ajuste por inflación","desc":"Simulá cuánto crece tu ahorro con interés compuesto: capital inicial, aportes mensuales, tasa (TNA o TEA) y plazo. Mirá el resultado en pesos de hoy, descontando la inflación del INDEC.","faq":[["¿Qué es el interés compuesto?","Es ganar intereses sobre los intereses: cada mes los intereses se suman al capital y el mes siguiente también rinden. Con el tiempo la diferencia contra el interés simple crece mucho; por eso importan tanto el plazo y la constancia de los aportes."],["¿Qué diferencia hay entre TNA y TEA?","La TNA (tasa nominal anual) es la que publican los bancos y no incluye la capitalización. La TEA (tasa efectiva anual) sí la incluye: con capitalización mensual, TEA = (1 + TNA/12)^12 − 1. Para comparar inversiones conviene mirar la TEA."],["¿Por qué importa la inflación?","Porque un monto final grande en pesos puede comprar menos que hoy. La calculadora divide el resultado por la inflación acumulada del período para mostrarlo en pesos de hoy. Si la tasa efectiva mensual es menor que la inflación mensual, el ahorro pierde poder de compra."],["¿Cómo se calculan los aportes?","Se suponen al final de cada mes, y la tasa se capitaliza mensualmente. Si marcás «ajustar aportes por inflación», cada aporte sube todos los meses según la inflación estimada, para mantener su valor real."]]}-->
+<h1>Calculadora de interés compuesto</h1>
+<p class="lead">Cuánto crece tu ahorro con capital inicial, aportes mensuales y capitalización mensual, en pesos nominales y en pesos de hoy.</p>
+<div class="card"><div class="grid">
+<div><label for="c">Capital inicial ($)</label><input id="c" inputmode="decimal" placeholder="Ej: 500000"></div>
+<div><label for="a">Aporte mensual ($)</label><input id="a" inputmode="decimal" placeholder="Ej: 100000"></div>
+<div><label for="t">Tasa anual (%)</label><input id="t" inputmode="decimal" placeholder="Ej: 30"></div>
+<div><label for="tt">Tipo de tasa</label><select id="tt"><option value="tna">TNA (la de los bancos)</option><option value="tea">TEA (efectiva anual)</option></select></div>
+<div><label for="n">Plazo (meses)</label><input id="n" inputmode="numeric" value="12"></div>
+<div><label for="inf">Inflación mensual estimada (%)</label><input id="inf" inputmode="decimal" placeholder="Cargando INDEC…"></div>
+</div><label style="display:block;margin-top:.6em"><input type="checkbox" id="adj"> Ajustar los aportes por inflación todos los meses</label>
+<div class="res" id="out">Completá los datos para ver el resultado.</div></div>
+<div id="tb"></div>
+<h2>Cómo leer el resultado</h2>
+<p>El <b>monto final</b> es lo que vas a tener en pesos al terminar el plazo. El <b>valor en pesos de hoy</b> descuenta la inflación acumulada: es la cifra que indica si tu ahorro realmente creció. Para tasas en dólares, poné 0 en inflación (o la inflación en dólares que estimes).</p>
+<p>La tasa de un plazo fijo, una cuenta remunerada o un fondo cambia con el tiempo; este simulador la supone constante. Podés ver las tasas actuales de los bancos en el <a href="../plazo-fijo/">simulador de plazo fijo</a>.</p>
+<script>
+function sim(c,a,tasa,tipo,n,inf,adj){const i=tipo==='tea'?Math.pow(1+tasa,1/12)-1:tasa/12;let b=c,ap=c,ac=a,rows=[];
+for(let m=1;m<=n;m++){b=b*(1+i)+ac;ap+=ac;const def=Math.pow(1+inf,m);if(m%12===0||m===n)rows.push({m,b,ap,real:b/def});if(adj)ac*=1+inf}
+return{i,tea:Math.pow(1+i,12)-1,b,ap,int:b-ap,real:b/Math.pow(1+inf,n),rows}}
+function calc(){const c=num('c')||0,a=num('a')||0,t=num('t'),n=parseInt($('n').value),inf=(num('inf')||0)/100;
+if(!(t>=0)||!(n>0)||!(c>0||a>0))return;if(n>600){$('out').textContent='El plazo máximo es 600 meses (50 años).';return}
+const r=sim(c,a,t/100,$('tt').value,n,inf,$('adj').checked),gana=r.i>inf;
+$('out').innerHTML=`<div class="note">Monto final en ${n} meses</div><div class="big">${ars(r.b)}</div><table>
+<tr><td>Total aportado (capital + aportes)</td><td class="n">${ars(r.ap)}</td></tr><tr><td>Intereses ganados</td><td class="n">${ars(r.int)}</td></tr>
+<tr><td>Valor en pesos de hoy (descontando inflación)</td><td class="n">${ars(r.real)}</td></tr>
+<tr><td>Tasa efectiva mensual / TEA</td><td class="n">${fmt(r.i*100)}% / ${fmt(r.tea*100)}%</td></tr></table>
+<p class="note">${inf>0?(gana?'La tasa mensual supera la inflación estimada: el ahorro gana poder de compra.':'La tasa mensual es menor que la inflación estimada: el ahorro pierde poder de compra.'):'Sin inflación cargada: el resultado no está ajustado.'}</p>`;
+$('tb').innerHTML=r.rows.length>1?'<h2>Evolución</h2><table><tr><th>Mes</th><th class="n">Aportado</th><th class="n">Saldo</th><th class="n">En pesos de hoy</th></tr>'+r.rows.map(x=>`<tr><td>${x.m}</td><td class="n">${ars(x.ap)}</td><td class="n">${ars(x.b)}</td><td class="n">${ars(x.real)}</td></tr>`).join('')+'</table>':''}
+['c','a','t','tt','n','inf','adj'].forEach(i=>$(i).addEventListener('input',calc));
+getJSON('https://api.argentinadatos.com/v1/finanzas/indices/inflacion',720).then(d=>{const x=d[d.length-1];if(!$('inf').value)$('inf').value=String(x.valor).replace('.',',');$('inf').placeholder='Ej: 2';$('inf').title='Último dato INDEC: '+x.fecha.slice(0,7);calc()}).catch(()=>{$('inf').placeholder='Ej: 2'});
+</script>
