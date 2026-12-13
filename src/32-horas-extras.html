@@ -1,0 +1,26 @@
+<!--META {"path":"horas-extras/","title":"Calculadora de horas extras 2026: al 50% y al 100% (Argentina)","desc":"Calculá cuánto cobrás por tus horas extras: valor de la hora normal, recargo del 50% en días comunes y del 100% sábados después de las 13, domingos y feriados (art. 201 LCT).","faq":[["¿Cuánto se paga la hora extra en Argentina?","Según el art. 201 de la Ley de Contrato de Trabajo, la hora extra se paga con un recargo del 50% sobre el salario habitual en días comunes y del 100% los sábados después de las 13 horas, domingos y feriados. Es decir, 1,5 o 2 veces el valor de la hora normal."],["¿Cómo se calcula el valor de la hora normal con sueldo mensual?","Se divide el sueldo mensual habitual (básico más adicionales fijos como antigüedad o presentismo) por las horas que trabajás en el mes. Esta calculadora usa las horas semanales × 52 semanas ÷ 12 meses (con 48 h semanales son 208 h al mes). Algunos convenios usan otro divisor, como 200: podés cambiarlo a mano."],["¿El banco de horas reemplaza a las horas extras?","Desde la Ley 27.802 (marzo de 2026) el art. 198 de la LCT permite un banco de horas para compensar la mayor jornada de un día con la menor de otro, siempre que no se supere el máximo semanal legal o del convenio. Las horas que superan ese máximo siguen siendo suplementarias y se pagan con recargo."],["¿Las horas extras pagan aportes y suman al aguinaldo?","Sí. Son remuneración: llevan los descuentos habituales (alrededor del 17% para jubilación, obra social y PAMI) y se computan para el aguinaldo, las vacaciones y la indemnización cuando son habituales."]]}-->
+<h1>Calculadora de horas extras</h1>
+<p class="lead">Valor de tu hora normal y cuánto cobrás por las horas al 50% y al 100%, según el art. 201 de la LCT.</p>
+<div class="card"><div class="grid">
+<div><label for="s">Sueldo bruto mensual habitual ($)</label><input id="s" inputmode="decimal" placeholder="Ej: 1200000"></div>
+<div><label for="hs">Horas semanales de tu jornada</label><input id="hs" inputmode="decimal" value="48"></div>
+<div><label for="hm">Horas mensuales (divisor)</label><input id="hm" inputmode="decimal" value="208"></div>
+<div><label for="h50">Horas extras al 50% (días comunes)</label><input id="h50" inputmode="decimal" placeholder="Ej: 10"></div>
+<div><label for="h100">Horas extras al 100% (sáb. desde 13 h, dom. y feriados)</label><input id="h100" inputmode="decimal" placeholder="Ej: 4"></div>
+</div><div class="res" id="out">Completá el sueldo y las horas para ver el resultado.</div></div>
+<h2>Recargos según la ley</h2>
+<table><tr><th>Cuándo</th><th class="n">Recargo</th><th class="n">Se paga</th></tr>
+<tr><td>Lunes a viernes y sábados hasta las 13 h</td><td class="n">50%</td><td class="n">1,5 × hora normal</td></tr>
+<tr><td>Sábados después de las 13 h, domingos y feriados</td><td class="n">100%</td><td class="n">2 × hora normal</td></tr></table>
+<p>El recargo se calcula sobre el <b>salario habitual</b>: incluí el básico y los adicionales fijos (antigüedad, presentismo, etc.). Si tu convenio colectivo fija recargos mayores u otro divisor, prevalece el convenio. En jornadas que mezclan horas diurnas y nocturnas, cada hora nocturna reduce la jornada 8 minutos o esos minutos se pagan como hora extra (art. 200 LCT).</p>
+<p class="note">Cálculo orientativo, no reemplaza el asesoramiento de un profesional ni lo que diga tu recibo o convenio.</p>
+<script>
+function hx(s,hm,h50,h100){const hn=s/hm,p50=hn*1.5*h50,p100=hn*2*h100,tot=p50+p100;return{hn,p50,p100,tot,neto:tot*.83}}
+let manual=false;
+$('hm').addEventListener('input',()=>{manual=true});
+$('hs').addEventListener('input',()=>{const w=num('hs');if(!manual&&w>0)$('hm').value=Math.round(w*52/12)});
+function calc(){const s=num('s'),hm=num('hm'),h50=num('h50')||0,h100=num('h100')||0;if(!(s>0)||!(hm>0))return;
+const r=hx(s,hm,h50,h100);
+$('out').innerHTML=`<div class="note">Valor de la hora normal: ${ars(r.hn)} (sueldo ÷ ${fmt(hm,0)} h)</div><div class="big">${ars(r.tot)} brutos</div><table><tr><td>${fmt(h50,1)} h al 50% (${ars(r.hn*1.5)} c/u)</td><td class="n">${ars(r.p50)}</td></tr><tr><td>${fmt(h100,1)} h al 100% (${ars(r.hn*2)} c/u)</td><td class="n">${ars(r.p100)}</td></tr><tr><td>Neto estimado (−17% aportes)</td><td class="n">${ars(r.neto)}</td></tr><tr><td>Sueldo + horas extras (bruto)</td><td class="n">${ars(s+r.tot)}</td></tr></table>`}
+['s','hs','hm','h50','h100'].forEach(i=>$(i).addEventListener('input',calc));
+</script>

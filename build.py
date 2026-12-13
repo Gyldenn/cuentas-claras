@@ -9,7 +9,7 @@ SITE = "Cuentas Claras"
 PRODUCT_URL = ""
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "docs"
-NAV = [("dolar-hoy/", "Dólar hoy"), ("aguinaldo/", "Aguinaldo"), ("sueldo-neto/", "Sueldo neto"), ("monotributo/", "Monotributo"),
+NAV = [("dolar-hoy/", "Dólar hoy"), ("aguinaldo/", "Aguinaldo"), ("sueldo-neto/", "Sueldo neto"), ("horas-extras/", "Horas extras"), ("monotributo/", "Monotributo"),
        ("inflacion/", "Inflación"), ("alquiler/", "Alquiler"), ("cuotas-o-contado/", "Cuotas"), ("plazo-fijo/", "Plazo fijo"), ("interes-compuesto/", "Interés compuesto"), ("credito-hipotecario-uva/", "Hipotecario UVA"), ("vacaciones/", "Vacaciones"), ("indemnizacion-por-despido/", "Indemnización")]
 
 TPL = """<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
