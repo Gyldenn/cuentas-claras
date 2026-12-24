@@ -26,7 +26,7 @@ TPL = """<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
 </body></html>"""
 
 
-def build():
+def build(hoy=None):
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
@@ -34,11 +34,16 @@ def build():
         shutil.copy(f, OUT / "assets" / f.name)
     for f in (ROOT / "static").glob("*"):  # archivos sueltos a la raíz (verificaciones, etc.)
         shutil.copy(f, OUT / f.name)
-    today = datetime.date.today().isoformat()
+    hoy = hoy or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date()  # hora argentina
+    today = hoy.isoformat()
+    # Marcadores de fecha: el cron horario los renueva solo. NO usarlos en páginas con valores fijos (monotributo, indemnización).
+    fechas = {"{{ANIO}}": str(hoy.year), "{{SAC_MES}}": "junio" if hoy.month <= 6 else "diciembre"}
     urls = []
     nav_items = NAV + ([("planilla/", "Planilla")] if PRODUCT_URL else [])
     for src in sorted((ROOT / "src").glob("*.html")):
         raw = src.read_text(encoding="utf-8")
+        for k, v in fechas.items():
+            raw = raw.replace(k, v)
         m = re.match(r"<!--META\s*(\{.*?\})\s*-->\s*", raw, re.S)
         meta, body = json.loads(m.group(1)), raw[m.end():]
         if meta.get("draft") and not PRODUCT_URL:
